@@ -25,6 +25,18 @@ struct NotificationsPane: View {
                         subtitle: L("predictive_pace_warnings_subtitle"))
                 }
 
+                Toggle(isOn: self.$settings.codexResetCreditsNotificationEnabled) {
+                    SettingsRowLabel(
+                        L("Codex Reset Credits Available"),
+                        subtitle: L("Notify when Codex rate-limit reset credits are available."))
+                }
+
+                Toggle(isOn: self.$settings.codexUsageStartedNotificationEnabled) {
+                    SettingsRowLabel(
+                        L("Codex Usage Started"),
+                        subtitle: L("Notify when Codex session usage begins from zero."))
+                }
+
                 let warningSettingsVisibility = QuotaWarningSettingsVisibility(
                     thresholdWarningsEnabled: self.settings.quotaWarningNotificationsEnabled,
                     predictiveWarningsEnabled: self.settings.predictivePaceWarningNotificationsEnabled)

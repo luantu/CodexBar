@@ -553,6 +553,10 @@ extension UsageStore {
                 accountDiscriminatorOverride: provider == .claude ? warningAccountDiscriminator : nil)
             if provider == .codex {
                 self.handleCodexResetCreditNotifications(snapshot: backfilled)
+                self.handleCodexResetCreditsAvailableNotification(snapshot: backfilled)
+                self.handleCodexUsageStartedNotification(
+                    snapshot: backfilled,
+                    previousSnapshot: self.snapshots[.codex])
             }
             self.lastKnownResetSnapshots[provider] = backfilled
             self.snapshots[provider] = backfilled

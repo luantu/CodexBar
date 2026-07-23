@@ -987,6 +987,24 @@ extension SettingsStore {
             self.userDefaults.set(newValue, forKey: "agentSessionsManualHosts")
         }
     }
+
+    var codexResetCreditsNotificationEnabled: Bool {
+        get { self.defaultsState.codexResetCreditsNotificationEnabled }
+        set {
+            self.defaultsState.codexResetCreditsNotificationEnabled = newValue
+            self.userDefaults.set(newValue, forKey: "codexResetCreditsNotificationEnabled")
+            self.noteBackgroundWorkSettingsChanged()
+        }
+    }
+
+    var codexUsageStartedNotificationEnabled: Bool {
+        get { self.defaultsState.codexUsageStartedNotificationEnabled }
+        set {
+            self.defaultsState.codexUsageStartedNotificationEnabled = newValue
+            self.userDefaults.set(newValue, forKey: "codexUsageStartedNotificationEnabled")
+            self.noteBackgroundWorkSettingsChanged()
+        }
+    }
 }
 
 extension SettingsStore {

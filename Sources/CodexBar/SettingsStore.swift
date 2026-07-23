@@ -524,6 +524,10 @@ extension SettingsStore {
         let agentSessionLabelStyleRaw = userDefaults.string(forKey: "agentSessionLabelStyle")
             ?? AgentSessionLabelStyle.project.rawValue
         let agentSessionsManualHosts = userDefaults.string(forKey: "agentSessionsManualHosts") ?? ""
+        let codexResetCreditsNotificationEnabled = userDefaults.object(
+            forKey: "codexResetCreditsNotificationEnabled") as? Bool ?? false
+        let codexUsageStartedNotificationEnabled = userDefaults.object(
+            forKey: "codexUsageStartedNotificationEnabled") as? Bool ?? false
         return SettingsDefaultsState(
             refreshFrequency: refreshFrequency,
             adaptiveActivityScanConsent: adaptiveActivityScanConsent,
@@ -596,7 +600,9 @@ extension SettingsStore {
             terminalAppRaw: userDefaults.string(forKey: "terminalApp"),
             agentSessionsEnabled: agentSessionsEnabled,
             agentSessionLabelStyleRaw: agentSessionLabelStyleRaw,
-            agentSessionsManualHosts: agentSessionsManualHosts)
+            agentSessionsManualHosts: agentSessionsManualHosts,
+            codexResetCreditsNotificationEnabled: codexResetCreditsNotificationEnabled,
+            codexUsageStartedNotificationEnabled: codexUsageStartedNotificationEnabled)
     }
 
     private static func hadPreviousAppLaunch(userDefaults: UserDefaults) -> Bool {

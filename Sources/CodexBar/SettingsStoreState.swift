@@ -73,4 +73,6 @@ struct SettingsDefaultsState {
     var agentSessionsEnabled: Bool
     var agentSessionLabelStyleRaw: String
     var agentSessionsManualHosts: String
+    var codexResetCreditsNotificationEnabled: Bool
+    var codexUsageStartedNotificationEnabled: Bool
 }
