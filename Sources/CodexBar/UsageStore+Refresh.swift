@@ -1396,6 +1396,8 @@ extension UsageStore {
             let preservesPriorData = Self.shouldPreservePriorSnapshot(
                 after: error,
                 hadPriorData: hadPriorData) ||
+                (provider == .codex &&
+                    hadPriorData) ||
                 (provider == .claude &&
                     hadPriorData &&
                     (Self.isClaudeCLIRateLimitFailure(error) ||
