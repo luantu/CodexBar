@@ -1478,12 +1478,19 @@ extension UsageStore {
         }
     }
 
-    private static func shouldPreservePriorSnapshot(after error: Error, hadPriorData: Bool) -> Bool {
+    static func shouldPreservePriorSnapshot(after error: Error, hadPriorData: Bool) -> Bool {
         guard hadPriorData else { return false }
         if error is CancellationError {
             return true
         }
         if self.isPreservableNetworkTransportError(error) {
+            return true
+        }
+        // A Codex refresh-token rotation race is recoverable: another process (codex CLI,
+        // ChatGPT desktop) may refresh the shared auth.json, so the next fetch usually
+        // succeeds with the rotated token. Keep the last known usage on screen instead of
+        // collapsing the menu bar to a placeholder.
+        if case CodexTokenRefresher.RefreshError.reused = error {
             return true
         }
 

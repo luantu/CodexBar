@@ -324,7 +324,7 @@ struct CodexOAuthFetchStrategy: ProviderFetchStrategy {
         var credentials = try CodexOAuthCredentialsStore.load(env: context.env)
 
         if credentials.needsRefresh, !credentials.refreshToken.isEmpty {
-            credentials = try await CodexTokenRefresher.refresh(credentials)
+            credentials = try await Self.refreshCredentialsWithReusedRecovery(credentials, env: context.env)
             try CodexOAuthCredentialsStore.save(credentials, env: context.env)
         }
 
@@ -348,6 +348,29 @@ struct CodexOAuthFetchStrategy: ProviderFetchStrategy {
     private static func shouldFetchResetCredits(_ context: ProviderFetchContext) -> Bool {
         guard case .cli = context.runtime else { return false }
         return context.includeCredits
+    }
+
+    /// Refresh OAuth credentials, recovering from a single-use refresh token rotation
+    /// race. `~/.codex/auth.json` is shared with the codex CLI and ChatGPT desktop; a
+    /// concurrent refresh by another process can invalidate the token we just read.
+    /// When the server reports `refresh_token_reused`, reload the on-disk credentials
+    /// and retry once: another process has usually already written the rotated token.
+    static func refreshCredentialsWithReusedRecovery(
+        _ credentials: CodexOAuthCredentials,
+        env: [String: String],
+        session transport: any ProviderHTTPTransport = CodexAuthenticatedHTTPTransport.current,
+        load: ([String: String]) throws -> CodexOAuthCredentials = CodexOAuthCredentialsStore.load)
+        async throws -> CodexOAuthCredentials
+    {
+        do {
+            return try await CodexTokenRefresher.refresh(credentials, session: transport)
+        } catch CodexTokenRefresher.RefreshError.reused {
+            let reloaded = try load(env)
+            guard reloaded.refreshToken != credentials.refreshToken else {
+                throw CodexTokenRefresher.RefreshError.reused
+            }
+            return try await CodexTokenRefresher.refresh(reloaded, session: transport)
+        }
     }
 
     func shouldFallback(on error: Error, context: ProviderFetchContext) -> Bool {
