@@ -504,7 +504,10 @@ struct MenuBarLayoutRendererTests {
             cost30d: "$20.00")
     }
 
-    private func options(verticalAdjustment: Int = 0, isStale: Bool = false, now: Date? = nil) -> MenuBarLayoutRenderOptions {
+    private func options(
+        verticalAdjustment: Int = 0,
+        isStale: Bool = false,
+        now: Date? = nil) -> MenuBarLayoutRenderOptions {
         MenuBarLayoutRenderOptions(
             size: .regular,
             highContrast: false,
